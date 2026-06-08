@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TextDoc Studio</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace" aria-label="Text document workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">TextDoc Studio</p>
+            <h1>Convert written text into clean documents</h1>
+          </div>
+          <div class="metrics" aria-label="Document metrics">
+            <span><strong id="wordCount">0</strong> words</span>
+            <span><strong id="pageCount">1</strong> page</span>
+          </div>
+        </header>
+
+        <div class="editor-grid">
+          <section class="panel editor-panel" aria-label="Text editor">
+            <div class="panel-head">
+              <label for="sourceText">Written text</label>
+              <div class="toolbar" aria-label="Editor tools">
+                <button id="sampleBtn" type="button" title="Load sample text">Sample</button>
+                <button id="clearBtn" type="button" title="Clear text">Clear</button>
+              </div>
+            </div>
+            <textarea id="sourceText" spellcheck="true" placeholder="Type, paste, or import text here..."></textarea>
+            <div class="file-row">
+              <label class="file-button" for="fileInput">Import .txt/.md</label>
+              <input id="fileInput" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown">
+              <label class="file-button secondary-file" for="imageInput">Scan image</label>
+              <input id="imageInput" type="file" accept="image/*">
+              <span id="fileName">No file selected</span>
+            </div>
+            <div id="ocrPanel" class="ocr-panel" hidden>
+              <img id="imagePreview" alt="Uploaded text scan preview">
+              <div>
+                <strong id="ocrTitle">Image scan</strong>
+                <p id="ocrMessage">Waiting for an image.</p>
+                <progress id="ocrProgress" value="0" max="100"></progress>
+              </div>
+            </div>
+          </section>
+
+          <aside class="panel settings-panel" aria-label="Document settings">
+            <div class="field">
+              <label for="documentTitle">Document title</label>
+              <input id="documentTitle" type="text" value="Converted Document">
+            </div>
+            <div class="field">
+              <label for="authorName">Author</label>
+              <input id="authorName" type="text" placeholder="Optional">
+            </div>
+            <div class="field two">
+              <div>
+                <label for="fontFamily">Font</label>
+                <select id="fontFamily">
+                  <option value="Georgia, serif">Georgia</option>
+                  <option value="Arial, sans-serif">Arial</option>
+                  <option value="'Times New Roman', serif">Times New Roman</option>
+                  <option value="'Courier New', monospace">Courier New</option>
+                </select>
+              </div>
+              <div>
+                <label for="fontSize">Size</label>
+                <input id="fontSize" type="number" min="10" max="22" value="12">
+              </div>
+            </div>
+            <div class="field two">
+              <div>
+                <label for="paperSize">Paper</label>
+                <select id="paperSize">
+                  <option value="letter">Letter</option>
+                  <option value="a4">A4</option>
+                </select>
+              </div>
+              <div>
+                <label for="lineHeight">Spacing</label>
+                <select id="lineHeight">
+                  <option value="1.35">Normal</option>
+                  <option value="1.6">Relaxed</option>
+                  <option value="2">Double</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="ocrEngine">OCR engine</label>
+              <select id="ocrEngine">
+                <option value="smart" selected>Smart (best available)</option>
+                <option value="ocrspace">OCR.space API (great for PT/EN print)</option>
+                <option value="huggingface">Hugging Face ML (handwriting)</option>
+                <option value="local">Local only (offline)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ocrApiKey">API token <span class="field-note">(optional, stored in this browser)</span></label>
+              <input id="ocrApiKey" type="password" placeholder="OCR.space or Hugging Face token" autocomplete="off">
+              <p class="ocr-key-links">
+                Free keys:
+                <a href="https://ocr.space/ocrapi/freekey" target="_blank" rel="noopener noreferrer">OCR.space</a>
+                ·
+                <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">Hugging Face</a>
+              </p>
+            </div>
+            <div class="field two">
+              <div>
+                <label for="ocrLanguage">Scan language</label>
+                <select id="ocrLanguage">
+                  <option value="eng+por" selected>English + Portuguese</option>
+                  <option value="eng">English</option>
+                  <option value="por">Portuguese</option>
+                  <option value="spa">Spanish</option>
+                  <option value="fra">French</option>
+                </select>
+              </div>
+              <div>
+                <label for="ocrTextType">Text style</label>
+                <select id="ocrTextType">
+                  <option value="auto" selected>Auto-detect</option>
+                  <option value="printed">Printed / typed</option>
+                  <option value="handwriting">Handwriting</option>
+                </select>
+              </div>
+            </div>
+            <p class="ocr-hint">Add a free <strong>OCR.space</strong> key for Portuguese and printed text, or a <strong>Hugging Face</strong> token for handwriting ML. Smart mode tries the best option automatically.</p>
+            <fieldset class="checks">
+              <legend>Formatting</legend>
+              <label><input id="firstLineTitle" type="checkbox" checked> First line as heading</label>
+              <label><input id="preserveBreaks" type="checkbox" checked> Preserve line breaks</label>
+            </fieldset>
+            <div class="export-actions" aria-label="Export document">
+              <button id="downloadDoc" type="button">Download .doc</button>
+              <button id="downloadHtml" type="button">Download .html</button>
+              <button id="downloadTxt" type="button">Download .txt</button>
+              <button id="downloadMd" type="button">Download .md</button>
+              <button id="printPdf" class="secondary" type="button">Print / PDF</button>
+            </div>
+          </aside>
+        </div>
+
+        <section class="panel preview-panel" aria-label="Document preview">
+          <div class="panel-head">
+            <span>Preview</span>
+            <span id="statusText" class="status">Ready</span>
+          </div>
+          <article id="previewPage" class="preview-page"></article>
+        </section>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+    <script src="ocr-providers.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
